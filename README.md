@@ -57,6 +57,7 @@ This custom component is more or less the beta version of the [official componen
 | Mijia Intelligent Sterilization Humidifier SCK0A45  | deerma.humidifier.jsq1  | SCKOA45, SCK0A45  | 4.5L, <=38dB, 300mL/h, 25W |
 | Zero Fog Humidifier    | shuii.humidifier.jsq001   | | |
 | New Widetech Internet Dehumidifier  | nwt.derh.wdh318efw1  | WDH318EFW1  | 2.7L tank, 38dB, 18L/d, 240W |
+| Xiaomi Smart Dehumidifier Lite  | xiaomi.derh.lite  | | |
 | Smartmi Fresh Air System XFXT01ZM        | zhimi.airfresh.va2  | XFXT01ZM     | |
 | Smartmi Fresh Air System XFXTDFR02ZM     | zhimi.airfresh.va4  | XFXTDFR02ZM  | PTC/Heater support |
 | Mi Fresh Air Ventilator  | [dmaker.airfresh.t2017](docs/dmaker-airfresh-t2017.md)  | MJXFJ-300-G1**?** | 300m3/h (Air volume), 35W, 36db(A), 16kg |
@@ -530,6 +531,22 @@ This paragraph was moved to [docs/dmaker-airfresh-t2017.md](docs/dmaker-airfresh
   - `fan_st`
   - `alarm`
 
+### Smart Dehumidifier Lite (xiaomi.derh.lite)
+
+This model uses the newer MiOT communication protocol. It is configured under `humidifier:` and polled once for all of its entities.
+
+* `humidifier` entity (device class `dehumidifier`)
+  - Power (on, off)
+  - Modes (Smart, Sleep, ClothesDrying)
+  - Target humidity (40...70); setting it switches the device to Smart, as Sleep uses a fixed target and Clothes Drying ignores it
+  - LED brightness (Off, Dim, Bright) and delay off (0...720 minutes) via services
+  - Attributes: `model`, `led_brightness`, `delay_off_countdown`
+* `sensor` entities: Temperature, Humidity, Fault (`NoFaults`, `WaterFull`, `TemperatureHumidityError`, `CopperPipeTemperatureError`, `CommunicationFailure`, `FilterClean`, `Defrost`, `MotorStuck`, `OverloadProtect`, `LackOfRefrigerant`)
+* `binary_sensor` entity: Water Full
+* `switch` entities: Child Lock, LED, Buzzer
+
+The sibling entities are created by the `humidifier` platform; don't add them under `sensor:`, `binary_sensor:` or `switch:`.
+
 
 ### Pedestal Fan
 
@@ -632,6 +649,12 @@ climate:
     name: Xiaomi Air Dehumidifier
     host: 192.168.130.76
     token: 86c4c41dc7af0e0520e170c8a1f92f62
+
+humidifier:
+  - platform: xiaomi_miio_airpurifier
+    name: Xiaomi Smart Dehumidifier Lite
+    host: 192.168.130.77
+    token: 5f1c2a7e9b0d4c8a6e3f1b2d7c9a0e4f
 ```
 
 Configuration variables:
@@ -1183,3 +1206,21 @@ Turn the wet protection off.
 | Service data attribute    | Optional | Description                                             |
 |---------------------------|----------|---------------------------------------------------------|
 | `entity_id`               |       no | Only act on a specific Xiaomi miIO fan entity.          |
+
+#### Service `xiaomi_miio_airpurifier.humidifier_set_led_brightness` (xiaomi.derh.lite only)
+
+Set the indicator light brightness. Supported values are 0 (Off), 1 (Dim), 2 (Bright). Note the order is the reverse of `fan_set_led_brightness`.
+
+| Service data attribute    | Optional | Description                                             |
+|---------------------------|----------|---------------------------------------------------------|
+| `entity_id`               |       no | Only act on a specific Xiaomi miIO humidifier entity.   |
+| `brightness`              |       no | Brightness, between 0 and 2.                            |
+
+#### Service `xiaomi_miio_airpurifier.humidifier_set_delay_off` (xiaomi.derh.lite only)
+
+Turn the device off after a delay. When 0 is passed, the timer is cancelled.
+
+| Service data attribute    | Optional | Description                                             |
+|---------------------------|----------|---------------------------------------------------------|
+| `entity_id`               |       no | Only act on a specific Xiaomi miIO humidifier entity.   |
+| `delay_off_countdown`     |       no | Time in minutes, between 0 and 720.                     |
