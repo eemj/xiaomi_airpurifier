@@ -477,3 +477,41 @@ fan_set_clean_mode_off:
         entity:
           integration: xiaomi_miio_airpurifier
           domain: fan
+
+
+humidifier_set_led_brightness:
+  name: Set LED brightness
+  description: Set the indicator light brightness of a dehumidifier.
+  target:
+    entity:
+      integration: xiaomi_miio_airpurifier
+      domain: humidifier
+  fields:
+    brightness:
+      name: Brightness
+      description: Brightness (0 = Off, 1 = Dim, 2 = Bright)
+      required: true
+      example: 1
+      selector:
+        number:
+          min: 0
+          max: 2
+
+humidifier_set_delay_off:
+  name: Set delay off
+  description: Turn a dehumidifier off after a delay.
+  target:
+    entity:
+      integration: xiaomi_miio_airpurifier
+      domain: humidifier
+  fields:
+    delay_off_countdown:
+      name: Delay off countdown
+      description: Minutes until power off, 0 to 720. 0 cancels the timer.
+      required: true
+      example: 60
+      selector:
+        number:
+          min: 0
+          max: 720
+          unit_of_measurement: min
